@@ -406,38 +406,68 @@
     return ok;
   }
 
+  /* 按需加载 PDF 相关脚本（首屏不加载约 1MB 的 jsPDF + 字体库） */
+  var pdfLibsPromise = null;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = false;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("脚本加载失败: " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadPdfLibs() {
+    if (window.ResumePDF && typeof window.ResumePDF.create === "function") return Promise.resolve();
+    if (!pdfLibsPromise) {
+      pdfLibsPromise = loadScript("js/lib/jspdf.umd.min.js")
+        .then(function () { return loadScript("js/lib/pdf-fonts.js"); })
+        .then(function () { return loadScript("js/resume-pdf.js"); })
+        .catch(function (err) { pdfLibsPromise = null; throw err; });
+    }
+    return pdfLibsPromise;
+  }
+
   function initActions() {
-    $("#btnPdf").addEventListener("click", function () {
-      // 优先：前端直接生成 A4 PDF 并下载（不带浏览器打印的页眉页脚与文件路径）
-      if (window.ResumePDF && typeof window.ResumePDF.create === "function") {
-        showToast("正在生成 PDF 简历…", 1600);
-        setTimeout(function () {
-          try {
-            var doc = window.ResumePDF.create(D);
-            doc.save((D.name || "个人") + "_个人简历.pdf");
-            showToast("PDF 简历已开始下载", 2600);
-          } catch (err) {
-            console.error(err);
-            showToast("直接生成失败，已切换为打印模式，请在打印窗口取消勾选「页眉和页脚」", 4200);
-            setTimeout(function () { window.print(); }, 400);
-          }
-        }, 60);
-        return;
-      }
-      // 降级：浏览器打印为 PDF
-      showToast("正在打开打印窗口，目标选择「另存为 PDF」（建议取消勾选「页眉和页脚」）", 3600);
-      setTimeout(function () { window.print(); }, 300);
+    var btnPdf = $("#btnPdf");
+    var btnPdfLabel = btnPdf.innerHTML;
+    var pdfBusy = false;
+
+    btnPdf.addEventListener("click", function () {
+      if (pdfBusy) return;
+      pdfBusy = true;
+      btnPdf.disabled = true;
+      btnPdf.textContent = "正在生成 PDF…";
+      showToast("正在生成 PDF 简历…", 1600);
+
+      var done = function () {
+        pdfBusy = false;
+        btnPdf.disabled = false;
+        btnPdf.innerHTML = btnPdfLabel;
+      };
+
+      // 按需加载 PDF 库 → 前端直接生成 A4 PDF 并下载
+      loadPdfLibs().then(function () {
+        var doc = window.ResumePDF.create(D);
+        doc.save((D.name || "个人") + "_个人简历.pdf");
+        showToast("PDF 简历已开始下载", 2600);
+        done();
+      }).catch(function (err) {
+        console.error(err);
+        done();
+        // 降级：浏览器打印为 PDF
+        showToast("直接生成失败，已切换为打印模式（请取消勾选「页眉和页脚」）", 4200);
+        setTimeout(function () { window.print(); }, 400);
+      });
     });
 
     $("#btnShare").addEventListener("click", function () {
-      var url = location.href;
+      // 优先复制 data.js 中配置的线上公开地址；没配置时才用当前地址
+      var url = (D.siteUrl && D.siteUrl.trim()) ? D.siteUrl.trim() : location.href;
       copyText(url).then(function (ok) {
         if (ok) {
-          if (location.protocol === "file:") {
-            showToast("已复制（当前为本地文件路径，部署上线后复制的是公开链接）", 3600);
-          } else {
-            showToast("分享链接已复制到剪贴板", 2600);
-          }
+          showToast("已复制分享链接：" + url, 3200);
         } else {
           window.prompt("自动复制失败，请手动复制以下链接：", url);
         }
