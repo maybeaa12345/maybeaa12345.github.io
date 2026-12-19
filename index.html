@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人作品集</title>
+  <meta name="description" content="个人线上作品集主页 —— 个人名片、技能、作品与经历">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" id="brand">姓名</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#about" data-nav="about"><span class="nav-num">01</span>关于</a>
+        <a href="#skills" data-nav="skills"><span class="nav-num">02</span>技能</a>
+        <a href="#works" data-nav="works"><span class="nav-num">03</span>作品</a>
+        <a href="#experience" data-nav="experience"><span class="nav-num">04</span>经历</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 个人介绍 -->
+    <section class="hero" id="about">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span class="kicker-dot"></span>你好，我是</p>
+          <h1 class="hero-name" id="heroName">你的姓名</h1>
+          <p class="hero-role"><span class="marker" id="heroRole"></span></p>
+          <div class="tags" id="heroTags"></div>
+          <p class="bio" id="heroBio"></p>
+          <div class="actions">
+            <button class="btn btn-solid" id="btnPdf" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              导出 PDF 简历
+            </button>
+            <button class="btn btn-line" id="btnShare" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              复制分享链接
+            </button>
+          </div>
+          <div class="contact" id="heroContact"></div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="avatar-wrap">
+            <div class="avatar-disc" id="avatar"></div>
+            <div class="badge">
+              <svg class="badge-ring" viewBox="0 0 120 120">
+                <defs>
+                  <path id="badgeCircle" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/>
+                </defs>
+                <text>
+                  <textPath href="#badgeCircle" startOffset="0">PORTFOLIO ✦ WORKS ✦ CONTACT ✦ </textPath>
+                </text>
+              </svg>
+              <span class="badge-core">↗</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 滚动字幕条 -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+    </section>
+
+    <!-- 技能展示 -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">02 / SKILLS</span>
+          <h2>技能展示</h2>
+        </div>
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 作品集 -->
+    <section class="section section-works" id="works">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <span class="eyebrow">03 / SELECTED WORKS</span>
+            <h2>作品集</h2>
+          </div>
+          <p class="section-count" id="worksCount"></p>
+        </div>
+        <div class="works-list reveal" id="worksList"></div>
+      </div>
+    </section>
+
+    <!-- 学习 / 实践经历 -->
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">04 / EXPERIENCE</span>
+          <h2>学习与实践经历</h2>
+        </div>
+        <ol class="exp-list" id="expList"></ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-name" id="footerName"></p>
+      <p class="footer-copy" id="footerText"></p>
+      <a href="#top" class="back-top">返回顶部 ↑</a>
+    </div>
+  </footer>
+
+  <!-- 打印专用简历版式（仅 PDF / 打印时显示） -->
+  <div class="resume-print" id="resumePrint"></div>
+
+  <!-- 提示条 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/lib/jspdf.umd.min.js"></script>
+  <script src="js/lib/pdf-fonts.js"></script>
+  <script src="js/resume-pdf.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
